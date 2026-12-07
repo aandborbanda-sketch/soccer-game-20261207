@@ -1,16 +1,10 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
-//
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// Azure Cup — this repo's soccer-game entry for the make.fun best-soccer-game bounty.
+// main.ts is the hand-in script: it copies the playable game/ folder and the
+// screenshots/ folder into the output directory and writes dossier.json there, the
+// summary the judge reads, using the vendored make.fun helper. Run it locally with
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// (outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output). On success it prints
+// one short summary line; on a refusal it lists every reason and exits 1.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -43,6 +37,12 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  // Hand-in summary, one line: entry name, dossier size, how many screenshots went in.
+  const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+  const shotCount = existsSync(join(out, 'screenshots'))
+    ? readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).length
+    : 0;
+  console.log(`Azure Cup handed in: dossier.json ${dossierBytes.toLocaleString('en-US')} bytes, ${shotCount} screenshot${shotCount === 1 ? '' : 's'}.`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
